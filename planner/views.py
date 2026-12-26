@@ -1,0 +1,154 @@
+from django.shortcuts import render, redirect, get_object_or_404
+from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
+from django.views.decorators.http import require_POST
+
+from .models import Subject, StudyTask, Timetable, Note
+from .forms import SubjectForm, StudyTaskForm, TimetableForm, NoteForm
+
+
+def register_view(request):
+    if request.user.is_authenticated:
+        return redirect('home')
+
+    form = UserCreationForm(request.POST or None)
+
+    if request.method == 'POST' and form.is_valid():
+        user = form.save()
+        login(request, user)
+        return redirect('home')
+
+    return render(request, 'planner/register.html', {'form': form})
+
+
+def login_view(request):
+    if request.user.is_authenticated:
+        return redirect('home')
+
+    form = AuthenticationForm(request, data=request.POST or None)
+
+    if request.method == 'POST' and form.is_valid():
+        login(request, form.get_user())
+        return redirect('home')
+
+    return render(request, 'planner/login.html', {'form': form})
+
+
+@require_POST
+@login_required
+def logout_view(request):
+    logout(request)
+    return redirect('login')
+
+
+@login_required
+def home(request):
+    user = request.user
+
+    subjects = Subject.objects.filter(user=user)
+    tasks = StudyTask.objects.filter(user=user)
+    timetable = Timetable.objects.filter(user=user)
+    notes = Note.objects.filter(user=user)
+
+    subject_form = SubjectForm()
+    task_form = StudyTaskForm(user=user)
+    timetable_form = TimetableForm(user=user)
+    note_form = NoteForm(user=user)
+
+    if request.method == 'POST':
+
+        if 'add_subject' in request.POST:
+            subject_form = SubjectForm(request.POST)
+            if subject_form.is_valid():
+                obj = subject_form.save(commit=False)
+                obj.user = user
+                obj.save()
+                return redirect('home')
+
+        elif 'add_task' in request.POST:
+            task_form = StudyTaskForm(request.POST, user=user)
+            if task_form.is_valid():
+                obj = task_form.save(commit=False)
+                obj.user = user
+                obj.save()
+                return redirect('home')
+
+        elif 'add_timetable' in request.POST:
+            timetable_form = TimetableForm(request.POST, user=user)
+            if timetable_form.is_valid():
+                obj = timetable_form.save(commit=False)
+                obj.user = user
+                obj.save()
+                return redirect('home')
+
+        elif 'add_note' in request.POST:
+            note_form = NoteForm(request.POST, user=user)
+            if note_form.is_valid():
+                obj = note_form.save(commit=False)
+                obj.user = user
+                obj.save()
+                return redirect('home')
+
+    completed_tasks = tasks.filter(is_completed=True).count()
+    total_tasks = tasks.count()
+
+    progress = (
+        int(completed_tasks * 100 / total_tasks)
+        if total_tasks else 0
+    )
+
+    return render(request, 'planner/home.html', {
+        'subjects': subjects,
+        'tasks': tasks,
+        'timetable': timetable,
+        'notes': notes,
+        'subject_form': subject_form,
+        'task_form': task_form,
+        'timetable_form': timetable_form,
+        'note_form': note_form,
+        'completed_tasks': completed_tasks,
+        'total_tasks': total_tasks,
+        'progress': progress,
+    })
+
+
+@login_required
+@require_POST
+def complete_task(request, task_id):
+    task = get_object_or_404(
+        StudyTask, id=task_id, user=request.user
+    )
+    task.is_completed = not task.is_completed
+    task.save()
+    return redirect('home')
+
+
+@login_required
+@require_POST
+def delete_task(request, task_id):
+    task = get_object_or_404(
+        StudyTask, id=task_id, user=request.user
+    )
+    task.delete()
+    return redirect('home')
+
+
+@login_required
+@require_POST
+def delete_subject(request, subject_id):
+    subject = get_object_or_404(
+        Subject, id=subject_id, user=request.user
+    )
+    subject.delete()
+    return redirect('home')
+
+
+@login_required
+@require_POST
+def delete_note(request, note_id):
+    note = get_object_or_404(
+        Note, id=note_id, user=request.user
+    )
+    note.delete()
+    return redirect('home')

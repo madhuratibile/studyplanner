@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Study Planner</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;padding:15px;font-family:Arial;background:#fff0f6;color:#444}
+header{background:#c2185b;color:white;padding:20px;border-radius:15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+header h1{margin:0;font-size:23px}
+button{background:#c2185b;color:white;border:0;padding:10px 14px;border-radius:8px;cursor:pointer}
+header button{background:white;color:#c2185b}
+.card{background:white;padding:17px;margin:15px 0;border-radius:14px;box-shadow:0 3px 12px #edc5d7}
+h2{color:#c2185b;margin-top:0}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #e8b5ce;border-radius:8px}
+textarea{min-height:80px}
+form p{margin:8px 0}
+li{margin:12px 0;overflow-wrap:anywhere}
+.small-form{display:inline}
+.small-form button{padding:7px 10px;font-size:12px}
+.progress{height:14px;background:#f8dce9;border-radius:10px;overflow:hidden}
+.bar{height:100%;background:#c2185b;width:{{ progress }}%;border-radius:10px}
+.stat{color:#c2185b;font-weight:bold}
+a{color:#c2185b}
+</style>
+</head>
+<body>
+
+<header>
+<div>
+<h1>🌸 My Study Planner</h1>
+<p>Welcome, {{ request.user.username }}!</p>
+</div>
+<form method="POST" action="{% url 'logout' %}">
+{% csrf_token %}
+<button type="submit">Logout</button>
+</form>
+</header>
+
+<div class="card">
+<h2>📊 My Progress</h2>
+<p class="stat">{{ completed_tasks }} / {{ total_tasks }} Tasks Completed ({{ progress }}%)</p>
+<div class="progress"><div class="bar"></div></div>
+</div>
+
+<div class="card">
+<h2>📚 Add Subject</h2>
+<form method="POST">
+{% csrf_token %}
+{{ subject_form.as_p }}
+<button name="add_subject">Add Subject</button>
+</form>
+</div>
+
+<div class="card">
+<h2>My Subjects</h2>
+<ul>
+{% for subject in subjects %}
+<li>
+<strong>{{ subject.name }}</strong> — {{ subject.description }}
+<form class="small-form" method="POST" action="{% url 'delete_subject' subject.id %}">
+{% csrf_token %}
+<button type="submit">Delete</button>
+</form>
+</li>
+{% empty %}
+<li>No subjects added yet.</li>
+{% endfor %}
+</ul>
+</div>
+
+<div class="card">
+<h2>📝 Add Study Task</h2>
+<form method="POST">
+{% csrf_token %}
+{{ task_form.as_p }}
+<button name="add_task">Add Task</button>
+</form>
+</div>
+
+<div class="card">
+<h2>My Study Tasks</h2>
+<ul>
+{% for task in tasks %}
+<li>
+<strong>{{ task.title }}</strong> — {{ task.subject.name }}
+{% if task.due_date %} | Due: {{ task.due_date }}{% endif %}
+<br>
+{% if task.is_completed %}Completed ✅{% else %}Pending{% endif %}
+<form class="small-form" method="POST" action="{% url 'complete_task' task.id %}">
+{% csrf_token %}
+<button type="submit">Change Status</button>
+</form>
+<form class="small-form" method="POST" action="{% url 'delete_task' task.id %}">
+{% csrf_token %}
+<button type="submit">Delete</button>
+</form>
+</li>
+{% empty %}
+<li>No tasks added yet.</li>
+{% endfor %}
+</ul>
+</div>
+
+<div class="card">
+<h2>🗓️ Add Timetable</h2>
+<form method="POST">
+{% csrf_token %}
+{{ timetable_form.as_p }}
+<button name="add_timetable">Add Timetable</button>
+</form>
+<h2>My Timetable</h2>
+<ul>
+{% for item in timetable %}
+<li>{{ item.day }} — {{ item.subject.name }} ({{ item.start_time }} to {{ item.end_time }})</li>
+{% empty %}
+<li>No timetable added yet.</li>
+{% endfor %}
+</ul>
+</div>
+
+<div class="card">
+<h2>📖 Add Notes</h2>
+<form method="POST">
+{% csrf_token %}
+{{ note_form.as_p }}
+<button name="add_note">Save Note</button>
+</form>
+<h2>My Notes</h2>
+<ul>
+{% for note in notes %}
+<li>
+<strong>{{ note.title }}</strong> — {{ note.subject.name }}<br>
+{{ note.content }}
+<form class="small-form" method="POST" action="{% url 'delete_note' note.id %}">
+{% csrf_token %}
+<button type="submit">Delete</button>
+</form>
+</li>
+{% empty %}
+<li>No notes added yet.</li>
+{% endfor %}
+</ul>
+</div>
+
+</body>
+</html>
