@@ -1,64 +1,122 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>My Study Planner</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:15px;font-family:Arial;background:#fff0f6;color:#444}
-header{background:#c2185b;color:white;padding:20px;border-radius:15px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
-header h1{margin:0;font-size:23px}
+body{margin:0;font-family:Arial,sans-serif;background:#fff5f9;color:#51404a}
+.layout{display:flex;min-height:100vh}
+.sidebar{width:230px;background:white;padding:22px 15px;box-shadow:2px 0 12px #f1d6e2;position:fixed;height:100vh}
+.brand{font-size:21px;font-weight:bold;color:#c2185b;margin:8px 5px 30px}
+.nav a{display:block;padding:13px;margin:7px 0;text-decoration:none;color:#745365;border-radius:10px}
+.nav a:hover{background:#ffe6f0;color:#c2185b}
+.main{margin-left:230px;padding:25px;width:calc(100% - 230px)}
+.topbar{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.topbar h2{color:#c2185b}
+.welcome{background:linear-gradient(120deg,#c2185b,#e879a6);color:white;padding:25px;border-radius:18px;margin:20px 0}
+.welcome h1{margin-top:0}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}
+.card{background:white;padding:20px;margin:15px 0;border-radius:15px;box-shadow:0 3px 12px #edc5d7}
+.stat{color:#c2185b;font-size:23px;font-weight:bold}
+h2{color:#c2185b}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #e8b5ce;border-radius:8px;font:inherit}
+textarea{min-height:90px}
 button{background:#c2185b;color:white;border:0;padding:10px 14px;border-radius:8px;cursor:pointer}
-header button{background:white;color:#c2185b}
-.card{background:white;padding:17px;margin:15px 0;border-radius:14px;box-shadow:0 3px 12px #edc5d7}
-h2{color:#c2185b;margin-top:0}
-input,select,textarea{width:100%;padding:11px;margin:6px 0;border:1px solid #e8b5ce;border-radius:8px}
-textarea{min-height:80px}
-form p{margin:8px 0}
+button:hover{background:#a3154d}
+.logout button{background:white;color:#c2185b}
 li{margin:12px 0;overflow-wrap:anywhere}
+.item{padding:12px 0;border-bottom:1px solid #f5dce7}
 .small-form{display:inline}
 .small-form button{padding:7px 10px;font-size:12px}
-.progress{height:14px;background:#f8dce9;border-radius:10px;overflow:hidden}
+.progress{height:15px;background:#f8dce9;border-radius:10px;overflow:hidden}
 .bar{height:100%;background:#c2185b;width:{{ progress }}%;border-radius:10px}
-.stat{color:#c2185b;font-weight:bold}
-a{color:#c2185b}
+.section{scroll-margin-top:15px;margin-top:25px}
+.search{max-width:100%;margin-bottom:12px}
+footer{text-align:center;color:#98778a;padding:25px}
+@media(max-width:750px){
+.layout{display:block}
+.sidebar{position:relative;width:100%;height:auto;padding:12px}
+.brand{margin:5px 5px 12px}
+.nav{display:flex;flex-wrap:wrap;gap:5px}
+.nav a{padding:9px;font-size:13px;margin:2px}
+.main{margin:0;width:100%;padding:14px}
+.stats{grid-template-columns:1fr}
+.columns{grid-template-columns:1fr}
+}
 </style>
 </head>
+
 <body>
+<div class="layout">
 
-<header>
-<div>
-<h1>🌸 My Study Planner</h1>
-<p>Welcome, {{ request.user.username }}!</p>
-</div>
-<form method="POST" action="{% url 'logout' %}">
+<aside class="sidebar">
+<div class="brand">🌸 Study Planner</div>
+<nav class="nav">
+<a href="#dashboard">🏠 Dashboard</a>
+<a href="#subjects">📚 My Subjects</a>
+<a href="#tasks">📝 Study Tasks</a>
+<a href="#timetable">🗓️ Timetable</a>
+<a href="#notes">📖 My Notes</a>
+<a href="#progress">📊 Progress</a>
+<a href="#settings">⚙️ Settings</a>
+</nav>
+</aside>
+
+<main class="main">
+
+<div class="topbar">
+<h2>My Dashboard</h2>
+<form class="logout" method="POST" action="{% url 'logout' %}">
 {% csrf_token %}
-<button type="submit">Logout</button>
+<button type="submit">Logout ↗</button>
 </form>
-</header>
-
-<div class="card">
-<h2>📊 My Progress</h2>
-<p class="stat">{{ completed_tasks }} / {{ total_tasks }} Tasks Completed ({{ progress }}%)</p>
-<div class="progress"><div class="bar"></div></div>
 </div>
 
+<section id="dashboard" class="section">
+<div class="welcome">
+<h1>Welcome, {{ request.user.username }}! 🌸</h1>
+<p>Plan your studies. Stay focused. Achieve your goals.</p>
+</div>
+
+<div class="stats">
 <div class="card">
-<h2>📚 Add Subject</h2>
+<p>📚 My Subjects</p>
+<div class="stat">{{ subjects|length }}</div>
+</div>
+<div class="card">
+<p>📝 Total Tasks</p>
+<div class="stat">{{ total_tasks }}</div>
+</div>
+<div class="card">
+<p>✅ Completed Tasks</p>
+<div class="stat">{{ completed_tasks }}</div>
+</div>
+</div>
+</section>
+
+<section id="subjects" class="section">
+<h2>📚 My Subjects</h2>
+<div class="columns">
+<div class="card">
+<h3>Add New Subject</h3>
 <form method="POST">
 {% csrf_token %}
 {{ subject_form.as_p }}
-<button name="add_subject">Add Subject</button>
+<button name="add_subject" type="submit">Add Subject +</button>
 </form>
 </div>
-
 <div class="card">
-<h2>My Subjects</h2>
+<h3>My Subject List</h3>
 <ul>
 {% for subject in subjects %}
-<li>
-<strong>{{ subject.name }}</strong> — {{ subject.description }}
+<li class="item">
+<strong>{{ subject.name }}</strong><br>
+{{ subject.description }}
 <form class="small-form" method="POST" action="{% url 'delete_subject' subject.id %}">
 {% csrf_token %}
 <button type="submit">Delete</button>
@@ -69,25 +127,30 @@ a{color:#c2185b}
 {% endfor %}
 </ul>
 </div>
+</div>
+</section>
 
+<section id="tasks" class="section">
+<h2>📝 Study Tasks</h2>
+<div class="columns">
 <div class="card">
-<h2>📝 Add Study Task</h2>
+<h3>Add New Task</h3>
 <form method="POST">
 {% csrf_token %}
 {{ task_form.as_p }}
-<button name="add_task">Add Task</button>
+<button name="add_task" type="submit">Add Task +</button>
 </form>
 </div>
-
 <div class="card">
-<h2>My Study Tasks</h2>
-<ul>
+<h3>My Tasks</h3>
+<input class="search" id="taskSearch" placeholder="Search tasks...">
+<ul id="taskList">
 {% for task in tasks %}
-<li>
-<strong>{{ task.title }}</strong> — {{ task.subject.name }}
-{% if task.due_date %} | Due: {{ task.due_date }}{% endif %}
-<br>
-{% if task.is_completed %}Completed ✅{% else %}Pending{% endif %}
+<li class="item">
+<strong>{{ task.title }}</strong><br>
+Subject: {{ task.subject.name }}<br>
+{% if task.due_date %}Due: {{ task.due_date }}<br>{% endif %}
+{% if task.is_completed %}Completed ✅{% else %}Pending ⏳{% endif %}
 <form class="small-form" method="POST" action="{% url 'complete_task' task.id %}">
 {% csrf_token %}
 <button type="submit">Change Status</button>
@@ -102,47 +165,105 @@ a{color:#c2185b}
 {% endfor %}
 </ul>
 </div>
+</div>
+</section>
 
+<section id="timetable" class="section">
+<h2>🗓️ My Timetable</h2>
+<div class="columns">
 <div class="card">
-<h2>🗓️ Add Timetable</h2>
+<h3>Add Timetable</h3>
 <form method="POST">
 {% csrf_token %}
 {{ timetable_form.as_p }}
-<button name="add_timetable">Add Timetable</button>
+<button name="add_timetable" type="submit">Add Schedule +</button>
 </form>
-<h2>My Timetable</h2>
+</div>
+<div class="card">
+<h3>My Schedule</h3>
 <ul>
 {% for item in timetable %}
-<li>{{ item.day }} — {{ item.subject.name }} ({{ item.start_time }} to {{ item.end_time }})</li>
+<li class="item">
+<strong>{{ item.day }}</strong><br>
+{{ item.subject.name }}<br>
+{{ item.start_time }} – {{ item.end_time }}
+</li>
 {% empty %}
 <li>No timetable added yet.</li>
 {% endfor %}
 </ul>
 </div>
+</div>
+</section>
 
+<section id="notes" class="section">
+<h2>📖 My Notes</h2>
+<div class="columns">
 <div class="card">
-<h2>📖 Add Notes</h2>
+<h3>Create New Note</h3>
 <form method="POST">
 {% csrf_token %}
 {{ note_form.as_p }}
-<button name="add_note">Save Note</button>
+<button name="add_note" type="submit">Save Note +</button>
 </form>
-<h2>My Notes</h2>
-<ul>
+</div>
+<div class="card">
+<h3>Saved Notes</h3>
+<input class="search" id="noteSearch" placeholder="Search notes...">
+<ul id="noteList">
 {% for note in notes %}
-<li>
-<strong>{{ note.title }}</strong> — {{ note.subject.name }}<br>
-{{ note.content }}
+<li class="item">
+<strong>{{ note.title }}</strong><br>
+Subject: {{ note.subject.name }}<br>
+{{ note.content|linebreaksbr }}
 <form class="small-form" method="POST" action="{% url 'delete_note' note.id %}">
 {% csrf_token %}
 <button type="submit">Delete</button>
 </form>
 </li>
 {% empty %}
-<li>No notes added yet.</li>
+<li>No notes saved yet.</li>
 {% endfor %}
 </ul>
 </div>
+</div>
+</section>
 
+<section id="progress" class="section">
+<div class="card">
+<h2>📊 My Study Progress</h2>
+<p class="stat">{{ completed_tasks }} / {{ total_tasks }} Tasks Completed ({{ progress }}%)</p>
+<div class="progress"><div class="bar"></div></div>
+</div>
+</section>
+
+<section id="settings" class="section">
+<div class="card">
+<h2>⚙️ Settings</h2>
+<p><strong>Username:</strong> {{ request.user.username }}</p>
+<p>Your study information is saved in your account database.</p>
+<p>Use Logout to safely leave your account.</p>
+</div>
+</section>
+
+<footer>🌸 My Study Planner | Keep Learning, Keep Growing 🌸</footer>
+</main>
+</div>
+
+<script>
+function searchItems(inputId,listId){
+const input=document.getElementById(inputId);
+const list=document.getElementById(listId);
+if(!input||!list)return;
+input.addEventListener("input",function(){
+const value=this.value.toLowerCase();
+list.querySelectorAll("li").forEach(function(item){
+item.style.display=item.textContent.toLowerCase().includes(value)?"":"none";
+});
+});
+}
+searchItems("taskSearch","taskList");
+searchItems("noteSearch","noteList");
+</script>
 </body>
 </html>
