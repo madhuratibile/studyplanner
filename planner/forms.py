@@ -38,3 +38,23 @@ class NoteForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         if user:
             self.fields['subject'].queryset = Subject.objects.filter(user=user)
+
+
+class UploadedPDFForm(forms.ModelForm):
+    class Meta:
+        from .models import UploadedPDF
+        model = UploadedPDF
+        fields = ['subject', 'title', 'pdf_file']
+
+    def __init__(self, *args, user=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        if user:
+            self.fields['subject'].queryset = Subject.objects.filter(user=user)
+
+    def clean_pdf_file(self):
+        file = self.cleaned_data['pdf_file']
+        if not file.name.lower().endswith('.pdf'):
+            raise forms.ValidationError("Only PDF files are allowed.")
+        if file.size > 5 * 1024 * 1024:
+            raise forms.ValidationError("PDF must be under 5 MB.")
+        return file

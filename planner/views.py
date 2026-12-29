@@ -55,6 +55,8 @@ def home(request):
     task_form = StudyTaskForm(user=user)
     timetable_form = TimetableForm(user=user)
     note_form = NoteForm(user=user)
+    from .forms import UploadedPDFForm
+    pdf_form = UploadedPDFForm(user=user)
 
     if request.method == 'POST':
 
@@ -105,6 +107,7 @@ def home(request):
         'notes': notes,
         'subject_form': subject_form,
         'task_form': task_form,
+        'pdf_form': pdf_form,
         'timetable_form': timetable_form,
         'note_form': note_form,
         'completed_tasks': completed_tasks,
@@ -151,4 +154,31 @@ def delete_note(request, note_id):
         Note, id=note_id, user=request.user
     )
     note.delete()
+    return redirect('home')
+
+
+@login_required
+def upload_pdf(request):
+    from .forms import UploadedPDFForm
+    from pypdf import PdfReader
+
+    pdf_form = UploadedPDFForm(request.POST or None, request.FILES or None, user=request.user)
+
+    if request.method == 'POST' and pdf_form.is_valid():
+        pdf = pdf_form.save(commit=False)
+        pdf.user = request.user
+        pdf.save()
+
+        try:
+            reader = PdfReader(pdf.pdf_file.path)
+            extracted_text = "\n".join(
+                page.extract_text() or "" for page in reader.pages
+            )
+            pdf_summary = " ".join(extracted_text.split()[:250])
+        except Exception:
+            pdf_summary = "PDF uploaded, but its text could not be extracted."
+
+        request.session['pdf_summary'] = pdf_summary
+        return redirect('home')
+
     return redirect('home')

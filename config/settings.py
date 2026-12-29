@@ -146,3 +146,6 @@ LOGOUT_REDIRECT_URL = 'login'
 
 # Indian Time Zone
 TIME_ZONE = 'Asia/Kolkata'
+
+MEDIA_URL = '/media/'
+MEDIA_ROOT = BASE_DIR / 'media'

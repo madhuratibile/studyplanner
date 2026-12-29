@@ -62,6 +62,7 @@ footer{text-align:center;color:#98778a;padding:25px}
 <a href="#tasks">📝 Study Tasks</a>
 <a href="#timetable">🗓️ Timetable</a>
 <a href="#notes">📖 My Notes</a>
+                    <a href="#pdf-upload">📄 PDF Upload</a>
 <a href="#progress">📊 Progress</a>
 <a href="#settings">⚙️ Settings</a>
 </nav>
@@ -247,6 +248,16 @@ Subject: {{ note.subject.name }}<br>
 </section>
 
 <footer>🌸 My Study Planner | Keep Learning, Keep Growing 🌸</footer>
+<section id="pdf-upload" class="section">
+<div class="card">
+<h2>📄 Upload Important PDF Notes</h2>
+<form method="POST" action="{% url 'upload_pdf' %}" enctype="multipart/form-data">
+{% csrf_token %}
+{{ pdf_form.as_p }}
+<button type="submit">Upload PDF</button>
+</form>
+</div>
+</section>
 </main>
 </div>
 
