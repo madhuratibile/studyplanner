@@ -63,6 +63,7 @@ footer{text-align:center;color:#98778a;padding:25px}
 <a href="#timetable">🗓️ Timetable</a>
 <a href="#notes">📖 My Notes</a>
                     <a href="#pdf-upload">📄 PDF Upload</a>
+<a href="{% url 'quiz_page' %}">🧠 Quizzes & Questions</a>
 <a href="#progress">📊 Progress</a>
 <a href="#settings">⚙️ Settings</a>
 </nav>
@@ -76,13 +77,10 @@ footer{text-align:center;color:#98778a;padding:25px}
 {% csrf_token %}
 <button type="submit">Logout ↗</button>
 </form>
+
 </div>
 
 <section id="dashboard" class="section">
-<div class="welcome">
-<h1>Welcome, {{ request.user.username }}! 🌸</h1>
-<p>Plan your studies. Stay focused. Achieve your goals.</p>
-</div>
 
 <div class="stats">
 <div class="card">
@@ -110,6 +108,7 @@ footer{text-align:center;color:#98778a;padding:25px}
 {{ subject_form.as_p }}
 <button name="add_subject" type="submit">Add Subject +</button>
 </form>
+
 </div>
 <div class="card">
 <h3>My Subject List</h3>
@@ -122,6 +121,7 @@ footer{text-align:center;color:#98778a;padding:25px}
 {% csrf_token %}
 <button type="submit">Delete</button>
 </form>
+
 </li>
 {% empty %}
 <li>No subjects added yet.</li>
@@ -141,6 +141,7 @@ footer{text-align:center;color:#98778a;padding:25px}
 {{ task_form.as_p }}
 <button name="add_task" type="submit">Add Task +</button>
 </form>
+
 </div>
 <div class="card">
 <h3>My Tasks</h3>
@@ -156,10 +157,12 @@ Subject: {{ task.subject.name }}<br>
 {% csrf_token %}
 <button type="submit">Change Status</button>
 </form>
+
 <form class="small-form" method="POST" action="{% url 'delete_task' task.id %}">
 {% csrf_token %}
 <button type="submit">Delete</button>
 </form>
+
 </li>
 {% empty %}
 <li>No tasks added yet.</li>
@@ -179,6 +182,7 @@ Subject: {{ task.subject.name }}<br>
 {{ timetable_form.as_p }}
 <button name="add_timetable" type="submit">Add Schedule +</button>
 </form>
+
 </div>
 <div class="card">
 <h3>My Schedule</h3>
@@ -207,6 +211,7 @@ Subject: {{ task.subject.name }}<br>
 {{ note_form.as_p }}
 <button name="add_note" type="submit">Save Note +</button>
 </form>
+
 </div>
 <div class="card">
 <h3>Saved Notes</h3>
@@ -221,6 +226,7 @@ Subject: {{ note.subject.name }}<br>
 {% csrf_token %}
 <button type="submit">Delete</button>
 </form>
+
 </li>
 {% empty %}
 <li>No notes saved yet.</li>
@@ -256,6 +262,20 @@ Subject: {{ note.subject.name }}<br>
 {{ pdf_form.as_p }}
 <button type="submit">Upload PDF</button>
 </form>
+<h3>📚 Uploaded PDF Notes</h3>
+{% if pdf_summary %}
+<div class="card">
+<h3>📝 PDF Summary</h3>
+<p>{{ pdf_summary }}</p>
+</div>
+{% endif %}
+{% for pdf in pdfs %}
+<p>📄 {{ pdf.title }} - <a href="{{ pdf.pdf_file.url }}" target="_blank">Open PDF</a></p>
+<form method="POST" action="{% url 'delete_pdf' pdf.id %}">{% csrf_token %}<button type="submit">🗑️ Delete PDF</button></form>
+{% empty %}
+<p>No PDF uploaded yet.</p>
+{% endfor %}
+
 </div>
 </section>
 </main>

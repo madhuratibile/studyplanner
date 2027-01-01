@@ -53,3 +53,17 @@ class UploadedPDF(models.Model):
 
     def __str__(self):
         return self.title
+
+
+class QuizQuestion(models.Model):
+    pdf = models.ForeignKey(UploadedPDF, on_delete=models.CASCADE, related_name="quiz_questions", null=True, blank=True)
+    question = models.TextField()
+    question_type = models.CharField(max_length=30, default="concept")
+    option_a = models.CharField(max_length=200)
+    option_b = models.CharField(max_length=200)
+    option_c = models.CharField(max_length=200)
+    option_d = models.CharField(max_length=200)
+    correct_option = models.CharField(max_length=1)
+
+    def __str__(self):
+        return self.question

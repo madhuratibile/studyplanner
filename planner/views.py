@@ -4,8 +4,9 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import UserCreationForm, AuthenticationForm
 from django.views.decorators.http import require_POST
 
-from .models import Subject, StudyTask, Timetable, Note
+from .models import Subject, StudyTask, Timetable, Note, UploadedPDF, QuizQuestion
 from .forms import SubjectForm, StudyTaskForm, TimetableForm, NoteForm
+from .quiz_generator import generate_questions
 
 
 def register_view(request):
@@ -45,11 +46,13 @@ def logout_view(request):
 @login_required
 def home(request):
     user = request.user
+    pdf_summary = request.session.pop('pdf_summary', '')
 
     subjects = Subject.objects.filter(user=user)
     tasks = StudyTask.objects.filter(user=user)
     timetable = Timetable.objects.filter(user=user)
     notes = Note.objects.filter(user=user)
+    pdfs = UploadedPDF.objects.filter(user=user)
 
     subject_form = SubjectForm()
     task_form = StudyTaskForm(user=user)
@@ -105,6 +108,8 @@ def home(request):
         'tasks': tasks,
         'timetable': timetable,
         'notes': notes,
+        'pdfs': pdfs,
+        'pdf_summary': pdf_summary,
         'subject_form': subject_form,
         'task_form': task_form,
         'pdf_form': pdf_form,
@@ -182,3 +187,73 @@ def upload_pdf(request):
         return redirect('home')
 
     return redirect('home')
+
+
+@login_required
+@require_POST
+def delete_pdf(request, pdf_id):
+    pdf = get_object_or_404(UploadedPDF, id=pdf_id, user=request.user)
+    pdf.pdf_file.delete(save=False)
+    pdf.delete()
+    return redirect('home')
+
+
+@login_required
+def quiz_page(request):
+    from pypdf import PdfReader
+
+    pdf_id = request.GET.get("pdf_id") or request.POST.get("pdf_id")
+    pdf = get_object_or_404(
+        UploadedPDF, id=pdf_id, user=request.user
+    ) if pdf_id else None
+
+    pdfs = UploadedPDF.objects.filter(user=request.user)
+    questions = QuizQuestion.objects.filter(pdf=pdf) if pdf else QuizQuestion.objects.none()
+    score = None
+    error = None
+
+    if request.method == "POST" and pdf:
+        if request.POST.get("action") == "generate":
+            try:
+                reader = PdfReader(pdf.pdf_file.path)
+                extracted_text = "\\n".join(
+                    page.extract_text() or "" for page in reader.pages
+                )
+
+                generated = generate_questions(extracted_text, pdf)
+
+                if generated:
+                    QuizQuestion.objects.filter(pdf=pdf).delete()
+
+                    for item in generated:
+                        QuizQuestion.objects.create(
+                            pdf=pdf,
+                            question=item["question"],
+                            question_type=item["question_type"],
+                            option_a=item["options"][0],
+                            option_b=item["options"][1],
+                            option_c=item["options"][2],
+                            option_d=item["options"][3],
+                            correct_option=item["correct_option"],
+                        )
+
+                    return redirect(f"/quiz/?pdf_id={pdf.id}")
+                else:
+                    error = "या PDF मधून प्रश्न तयार झाले नाहीत. दुसरी text-based PDF वापरून पाहा."
+
+            except Exception:
+                error = "PDF वाचताना अडचण आली."
+
+        elif request.POST.get("action") == "submit":
+            score = sum(
+                1 for question in questions
+                if request.POST.get(str(question.id)) == question.correct_option
+            )
+
+    return render(request, "planner/quiz.html", {
+        "questions": questions,
+        "score": score,
+        "pdf": pdf,
+        "pdfs": pdfs,
+        "error": error,
+    })
